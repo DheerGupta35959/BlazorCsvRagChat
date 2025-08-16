@@ -1,0 +1,45 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.Forms
+@rendermode InteractiveServer
+
+<div class="container mt-5" style="max-width: 700px; font-family: 'Segoe UI', sans-serif; color:#333;">
+    <div class="text-center mb-4">
+        <h3 style="font-weight:600; font-size:1.6rem; color:#222;">
+            CSV → Embeddings → RAG Chat
+            <small class="d-block" style="font-size:0.9rem; color:#777;">(Blazor + .NET 8 + Ollama)</small>
+        </h3>
+    </div>
+
+    <!-- CSV Upload -->
+    <div class="card shadow-sm border-0 p-4 mb-3" style="border-radius:12px;">
+        <label class="form-label fw-semibold mb-2" style="font-size:0.95rem;">Upload CSV File</label>
+        <InputFile OnChange="OnCsvUpload" accept=".csv" class="form-control mb-2" style="border-radius:8px;" />
+        @if (_buildStatus is not null)
+        {
+            <div class="alert alert-info p-2 mb-0" style="font-size:0.9rem; border-radius:8px;">
+                @_buildStatus
+            </div>
+        }
+    </div>
+
+    <!-- Question Box -->
+    <div class="card shadow-sm border-0 p-4 mb-3" style="border-radius:12px;">
+        <label class="form-label fw-semibold mb-2" style="font-size:0.95rem;">Ask a Question</label>
+        <textarea class="form-control mb-3" rows="4" placeholder="Type your question..."
+                  style="resize:none; border-radius:8px;" @bind="_question"></textarea>
+
+        <button class="btn btn-dark px-4 py-2" style="border-radius:8px;"
+                @onclick="Ask" disabled="@(_busy || !_ready)">
+            @(_busy ? "Processing..." : "Ask")
+        </button>
+    </div>
+
+    <!-- Answer Section -->
+    @if (!string.IsNullOrWhiteSpace(_answer))
+    {
+        <div class="card shadow-sm border-0 p-4" style="border-radius:12px; background:#f9f9f9;">
+            <b style="font-size:1rem;">Answer:</b>
+            <p style="margin-top:8px; font-size:0.95rem; line-height:1.6;">@_answer</p>
+        </div>
+    }
+</div>
